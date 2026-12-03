@@ -2301,6 +2301,26 @@ struct Syntax
 	{
 		Token* start = curr;
 
+		const int matchedTypes = 3;
+		UniqueType openings[matchedTypes] = { UniqueType::Lparen, UniqueType::Lbrack, UniqueType::Lbrace };
+		UniqueType closings[matchedTypes] = { UniqueType::Rparen, UniqueType::Rbrack, UniqueType::Rbrace };
+		size_t depths[matchedTypes] = { 0, 0, 0 };
+
+		UniqueType terminators[] = {
+			UniqueType::If,
+			UniqueType::Else,
+			UniqueType::For,
+			UniqueType::While,
+			UniqueType::Do,
+			UniqueType::Switch,
+			UniqueType::Case,
+			UniqueType::Default,
+			UniqueType::Continue,
+			UniqueType::Break,
+			UniqueType::Return,
+			UniqueType::Defer,
+		};
+
 		Advance();
 		while (!Expect(UniqueType::Greater) && !Expect(UniqueType::Semicolon) && !IsEOF())
 		{
@@ -2310,6 +2330,42 @@ struct Syntax
 				curr = start;
 				return false;
 			}
+
+			if (prec == 0)
+			{
+				for (int i = 0; i < matchedTypes; i++)
+				{
+					if (Expect(openings[i]))
+					{
+						depths[i] += 1;
+					}
+				}
+
+				for (int i = 0; i < matchedTypes; i++)
+				{
+					if (Expect(closings[i]))
+					{
+						size_t depth = depths[i];
+						if (depth == 0)
+						{
+							curr = start;
+							return false;
+						}
+
+						depths[i] -= 1;
+					}
+				}
+
+				for (UniqueType term : terminators)
+				{
+					if (Expect(term))
+					{
+						curr = start;
+						return false;
+					}
+				}
+			}
+
 			Advance();
 		}
 

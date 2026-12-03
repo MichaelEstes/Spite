@@ -4,7 +4,7 @@
 
 
 Expr* InferGenericExpr(eastl::vector<Token*>* generics, Expr* expr, eastl::vector<Expr*>* templateArgs, bool* wasInferred = nullptr);
-Type* InferGenericType(eastl::vector<Token*>* generics, Type* type, eastl::vector<Expr*>* templateArgs, bool* wasInferred = nullptr);
+Type* InferGenericType(eastl::vector<Token*>* generics, Type* type, eastl::vector<Expr*>* templateArgs, bool* wasInferred = nullptr, Expr** outLiteralExpr = nullptr);
 
 Stmnt* InferGenericForDefinition(eastl::vector<Token*>* generics, Stmnt* def, eastl::vector<Expr*>* templateArgs, bool* wasInferred)
 {
@@ -23,7 +23,7 @@ Stmnt* InferGenericForDefinition(eastl::vector<Token*>* generics, Stmnt* def, ea
 	return def;
 }
 
-Type* InferGenericType(eastl::vector<Token*>* generics, Type* type, eastl::vector<Expr*>* templateArgs, bool* wasInferred)
+Type* InferGenericType(eastl::vector<Token*>* generics, Type* type, eastl::vector<Expr*>* templateArgs, bool* wasInferred, Expr** outLiteralExpr)
 {
 	if (!type) return type;
 	switch (type->typeID)
@@ -37,6 +37,12 @@ Type* InferGenericType(eastl::vector<Token*>* generics, Type* type, eastl::vecto
 			if (genericName == ident)
 			{
 				Expr* arg = templateArgs->at(i);
+				if (arg->typeID == ExprID::LiteralExpr && outLiteralExpr)
+				{
+					*outLiteralExpr = arg;
+					if (wasInferred) *wasInferred = true;
+					return arg->typeExpr.type;
+				}
 				if (arg->typeID != ExprID::TypeExpr)
 				{
 					AddError(type->namedType.typeName, "ExprChecker:InferGenericType Expected type expression as template");
@@ -200,8 +206,14 @@ Expr* InferGenericExpr(eastl::vector<Token*>* generics, Expr* expr, eastl::vecto
 		break;
 	}
 	case TypeExpr:
-		expr->typeExpr.type = InferGenericType(generics, expr->typeExpr.type, templateArgs, wasInferred);
+	{
+		Expr* outLiteralExpr = nullptr;
+		Type* inferredType = InferGenericType(generics, expr->typeExpr.type, templateArgs, wasInferred, &outLiteralExpr);
+		if (outLiteralExpr) return outLiteralExpr;
+		expr->typeExpr.type = inferredType;
 		break;
+
+	}
 	case FunctionTypeDeclExpr:
 	{
 		Stmnt* anonFunction = expr->functionTypeDeclExpr.anonFunction;

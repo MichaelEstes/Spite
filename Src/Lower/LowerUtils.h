@@ -244,6 +244,13 @@ inline bool IsPointerLikeType(SpiteIR::Type* type)
 		type->kind == SpiteIR::TypeKind::FunctionType;
 }
 
+inline bool IsVoidPointerType(SpiteIR::Type* type)
+{
+	return type->kind == SpiteIR::TypeKind::PointerType &&
+		type->pointer.type->kind == SpiteIR::TypeKind::PrimitiveType &&
+		type->pointer.type->primitive.kind == SpiteIR::PrimitiveKind::Void;
+}
+
 eastl::vector<SpiteIR::Type*> GetStructuredTypes(SpiteIR::Type* type)
 {
 	if (type->kind == SpiteIR::TypeKind::StateType) return GetStateTypes(type->stateType.state);
@@ -344,6 +351,7 @@ int IsIRTypeAssignable(SpiteIR::Type* left, SpiteIR::Type* right)
 	if (left->kind == SpiteIR::TypeKind::PointerType &&
 		right->kind == SpiteIR::TypeKind::PointerType)
 	{
+		if (!IsVoidPointerType(left) && IsVoidPointerType(right)) return 2;
 		if (IsIRTypeAssignable(left->pointer.type, right->pointer.type) == 1) return 1;
 	}
 
