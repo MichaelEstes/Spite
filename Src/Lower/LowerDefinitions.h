@@ -1361,9 +1361,14 @@ struct LowerDefinitions
 		SpiteIR::Label* forLoopLabel = BuildLabelBody(forLoopName, for_.body);
 
 		SpiteIR::Label* currentBodyLabel = GetCurrentLabel();
-		SpiteIR::Instruction* bodyToInc = BuildJump(currentBodyLabel);
+		// for (i .. 5) break;
+		if (!currentBodyLabel->terminator)
+		{
+			SpiteIR::Instruction* bodyToInc = BuildJump(currentBodyLabel);
+			bodyToInc->jump.label = forIncLabel;
+		}
+
 		AddLabel(forIncLabel);
-		bodyToInc->jump.label = forIncLabel;
 
 		SpiteIR::Operand incremented = BuildRegisterOperand(BuildIncrement(forIncLabel, init));
 		BuildStore(forIncLabel, BuildRegisterOperand(init), incremented);
@@ -3722,8 +3727,6 @@ struct LowerDefinitions
 
 		eastl::vector<SpiteIR::Operand>* params = context.ir->AllocateArray<SpiteIR::Operand>();
 		SpiteIR::Type* funcType = funcValue.type;
-
-
 
 		eastl::vector<Expr*>* exprParams = expr->functionCallExpr.params;
 		for (size_t i = 0; i < exprParams->size(); i++)
