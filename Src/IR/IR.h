@@ -199,7 +199,9 @@ namespace SpiteIR
 		Breakpoint,
 
 		//Intrinsics
-		CLZ
+		CLZ,
+		CTZ,
+		PopCount
 	};
 
 	enum class CompareKind

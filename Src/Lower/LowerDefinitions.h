@@ -199,8 +199,12 @@ struct LowerDefinitions
 		SpiteIR::Package* runtime = ir->runtime;
 
 		SpiteIR::Function* clzFunc = FindPackageFunction(runtime, "__clz");
+		SpiteIR::Function* ctzFunc = FindPackageFunction(runtime, "__ctz");
+		SpiteIR::Function* popCountFunc = FindPackageFunction(runtime, "__popcount");
 
 		intrinsicFunctionToInstruction[clzFunc] = SpiteIR::InstructionKind::CLZ;
+		intrinsicFunctionToInstruction[ctzFunc] = SpiteIR::InstructionKind::CTZ;
+		intrinsicFunctionToInstruction[popCountFunc] = SpiteIR::InstructionKind::PopCount;
 	}
 
 	ScopeUtils& GetScopeUtils()
@@ -4328,6 +4332,10 @@ struct LowerDefinitions
 
 		case SpiteIR::InstructionKind::CLZ:
 			return &Interpreter::InterpretCountLeadingZeros;
+		case SpiteIR::InstructionKind::CTZ:
+			return &Interpreter::InterpretCountTrailingZeros;
+		case SpiteIR::InstructionKind::PopCount:
+			return &Interpreter::InterpretPopCount;
 		default:
 			break;
 		}

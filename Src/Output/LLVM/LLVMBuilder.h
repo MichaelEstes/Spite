@@ -439,6 +439,12 @@ struct LLVMBuilder
 		case SpiteIR::InstructionKind::CLZ:
 			BuildCountLeadingZeros(inst);
 			break;
+		case SpiteIR::InstructionKind::CTZ:
+			BuildCountTrailingZeros(inst);
+			break;
+		case SpiteIR::InstructionKind::PopCount:
+			BuildPopCount(inst);
+			break;
 		default:
 			break;
 		}
@@ -1294,6 +1300,35 @@ struct LLVMBuilder
 		llvm::Value* isZeroPoison = builder.getInt1(false);
 		llvm::Value* leadingZeros = builder.CreateBinaryIntrinsic(llvm::Intrinsic::ctlz, value, isZeroPoison);
 		llvm::Value* resultValue = builder.CreateIntCast(leadingZeros, llvmContext.int32Type, false);
+
+		llvm::Value* dstPtr = GetLocalValue(inst->intrinsic.result);
+		builder.CreateStore(resultValue, dstPtr);
+	}
+
+	void BuildCountTrailingZeros(SpiteIR::Instruction* inst)
+	{
+		SpiteIR::Operand& valueOp = inst->intrinsic.params->at(0);
+		llvm::Type* valueType = ToLLVMType(valueOp.type, context);
+		llvm::Value* valuePtr = GetLocalValue(valueOp.reg);
+		llvm::Value* value = builder.CreateLoad(valueType, valuePtr);
+
+		llvm::Value* isZeroPoison = builder.getInt1(false);
+		llvm::Value* trailingZeros = builder.CreateBinaryIntrinsic(llvm::Intrinsic::cttz, value, isZeroPoison);
+		llvm::Value* resultValue = builder.CreateIntCast(trailingZeros, llvmContext.int32Type, false);
+
+		llvm::Value* dstPtr = GetLocalValue(inst->intrinsic.result);
+		builder.CreateStore(resultValue, dstPtr);
+	}
+
+	void BuildPopCount(SpiteIR::Instruction* inst)
+	{
+		SpiteIR::Operand& valueOp = inst->intrinsic.params->at(0);
+		llvm::Type* valueType = ToLLVMType(valueOp.type, context);
+		llvm::Value* valuePtr = GetLocalValue(valueOp.reg);
+		llvm::Value* value = builder.CreateLoad(valueType, valuePtr);
+
+		llvm::Value* popCount = builder.CreateUnaryIntrinsic(llvm::Intrinsic::ctpop, value);
+		llvm::Value* resultValue = builder.CreateIntCast(popCount, llvmContext.int32Type, false);
 
 		llvm::Value* dstPtr = GetLocalValue(inst->intrinsic.result);
 		builder.CreateStore(resultValue, dstPtr);
