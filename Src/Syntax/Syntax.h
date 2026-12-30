@@ -1754,6 +1754,16 @@ struct Syntax
 			Advance();
 			while (!Expect(UniqueType::Rparen) && !IsEOF())
 			{
+				if (Expect(TokenType::Identifier))
+				{
+					Token* next = Peek();
+					if (next->uniqueType == UniqueType::Colon)
+					{
+						Advance();
+						Advance();
+					}
+				}
+
 				Type* declType = ParseType();
 				type->functionType.paramTypes->push_back(declType);
 				if (Expect(UniqueType::Comma)) Advance();
@@ -2150,6 +2160,26 @@ struct Syntax
 		return anon;
 	}
 
+	bool AdvanceToClosure(UniqueType close, UniqueType open)
+	{
+		int closeStack = 0;
+		while ((!Expect(close) && !closeStack) && !IsEOF())
+		{
+			if (Expect(open))
+			{
+				closeStack += 1;
+			}
+			else if (Expect(close))
+			{
+				closeStack -= 1;
+			}
+
+			Advance();
+		}
+
+		return Expect(close);
+	}
+
 	Expr* ParseFunctionTypeExpr()
 	{
 		Token* start = curr;
@@ -2163,9 +2193,15 @@ struct Syntax
 		{
 			Token* lparen = curr;
 			Advance();
+			
+			if (!AdvanceToClosure(UniqueType::Rparen, UniqueType::Lparen))
+			{
+				AddError(curr, "Syntax:ParseFunctionTypeExpr Unable to find function expression closure ')'");
+				return CreateExpr(curr, ExprID::InvalidExpr);
+			}
+
 			UniqueType peekType = Peek()->uniqueType;
-			if ((Expect(TokenType::Identifier) && peekType == UniqueType::Colon) ||
-				(Expect(UniqueType::Rparen) && (peekType == UniqueType::Lbrace || peekType == UniqueType::FatArrow)))
+			if (peekType == UniqueType::Lbrace || peekType == UniqueType::FatArrow)
 			{
 				curr = lparen;
 				Stmnt* node = CreateStmnt(start, StmntID::AnonFunction);
