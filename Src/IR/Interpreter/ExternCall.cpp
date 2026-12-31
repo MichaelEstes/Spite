@@ -29,7 +29,7 @@ func_ptr FindDCFunction(eastl::string* name, eastl::string* lib, DynCall& dynCal
 	}
 
 	func_ptr func = (func_ptr)dlFindSymbol(dlLib, name->c_str());
-	symbolCache.emplace(name, func);
+	symbolCache.emplace(name, (void*)func);
 	return func;
 }
 
