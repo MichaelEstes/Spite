@@ -3,7 +3,7 @@
 #
 cmake_minimum_required (VERSION 3.11)
 
-set(INCLUDE_LLVM ON)
+option(INCLUDE_LLVM "Include LLVM in build" ON)
 if (INCLUDE_LLVM)
 	list(APPEND VCPKG_MANIFEST_FEATURES "llvm")
 endif()
@@ -19,7 +19,7 @@ endif()
 if (INCLUDE_LLVM)
 	add_compile_definitions(_INCLUDE_LLVM)
 endif()
-set(NO_DEBUG OFF)
+option(NO_DEBUG "Build without interpreter debugging" OFF)
 if (NO_DEBUG)
 	add_compile_definitions(_NO_DEBUG)
 endif()
