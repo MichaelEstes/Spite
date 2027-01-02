@@ -91,7 +91,7 @@ struct Config
 	eastl::string name = "a";
 	size_t interpreterStackSize = 2000000;
 	Output output = Output::Llvm;
-	Arch arch = Arch::X64;
+	Arch arch = Arch::ArchInvalid;
 	Os os = Os::OsInvalid;
 	BuildMode buildMode = BuildMode::Debug;
 	int targetArchByteWidth = 8;
@@ -107,6 +107,24 @@ inline eastl::string GetNextArg(int& index, int argc, char** argv)
 		return eastl::string(argv[index]);
 	}
 	else return "";
+}
+
+inline void UpdateTargetByteWidth(Config& config)
+{
+	switch (config.arch)
+	{
+	case X64:
+	case Arm64:
+		config.targetArchByteWidth = 8;
+		break;
+	case X86:
+	case Arm32:
+		config.targetArchByteWidth = 4;
+		break;
+	default:
+		config.targetArchByteWidth = 8;
+		break;
+	}
 }
 
 inline Config ParseConfig(int argc, char** argv)
@@ -140,6 +158,7 @@ inline Config ParseConfig(int argc, char** argv)
 		else if (arg == "-arch")
 		{
 			config.arch = StringToArch(GetNextArg(i, argc, argv));
+			UpdateTargetByteWidth(config);
 		}
 		else if (arg == "-os")
 		{
@@ -155,21 +174,6 @@ inline Config ParseConfig(int argc, char** argv)
 		}
 
 		i += 1;
-	}
-
-	switch (config.arch)
-	{
-	case X64:
-	case Arm64:
-		config.targetArchByteWidth = 8;
-		break;
-	case X86:
-	case Arm32:
-		config.targetArchByteWidth = 4;
-		break;
-	default:
-		config.targetArchByteWidth = 8;
-		break;
 	}
 
 	switch (config.buildMode)

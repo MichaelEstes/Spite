@@ -13,7 +13,8 @@
           "name": "llvm",
           "default-features": false,
           "features": [
-            "target-x86"
+            "target-x86",
+            "target-aarch64"
           ]
         }
       ]

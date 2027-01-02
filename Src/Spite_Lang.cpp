@@ -85,7 +85,19 @@ std::filesystem::path GetExecutableDir()
 	return std::filesystem::path{ path }.parent_path() / "";
 }
 
-#endif 
+#endif
+
+#if defined(__x86_64__) || defined(_M_X64)
+Arch currentArch = Arch::X64;
+#elif defined(i386) || defined(__i386__) || defined(__i386) || defined(_M_IX86)
+Arch currentArch = Arch::X86;
+#elif defined(__aarch64__) || defined(_M_ARM64)
+Arch currentArch = Arch::Arm64;
+#elif defined(__arm__) || defined(_M_ARM)
+Arch currentArch = Arch::Arm32;
+#else
+Arch currentArch = Arch::X64;
+#endif
 
 void FindAllSourceFilesInDir(eastl::hash_set<string>& files, const std::filesystem::path& dir)
 {
@@ -109,6 +121,11 @@ int main(int argc, char** argv)
 
 	config = ParseConfig(argc, argv);
 	if (config.os == Os::OsInvalid) config.os = currentOS;
+	if (config.arch == Arch::ArchInvalid)
+	{
+		config.arch = currentArch;
+		UpdateTargetByteWidth(config);
+	}
 
 	#ifdef _NO_DEBUG
 	config.debug = false;
