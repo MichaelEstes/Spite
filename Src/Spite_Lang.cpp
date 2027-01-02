@@ -99,8 +99,12 @@ void FindAllSourceFilesInDir(eastl::hash_set<string>& files, const std::filesyst
 	}
 }
 
+static const char* version = "0.0.1";
+
 int main(int argc, char** argv)
 {
+	if (argc > 1 && string(argv[1]) == "-version") { std::cout << "spite " << version << '\n'; return 0; }
+
 	Profiler profiler = Profiler();
 
 	config = ParseConfig(argc, argv);

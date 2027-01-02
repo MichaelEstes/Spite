@@ -446,10 +446,9 @@ struct LLVMBuilder
 			BuildPopCount(inst);
 			break;
 		default:
+			assert(false);
 			break;
 		}
-
-		assert(false);
 	}
 
 	void BuildReturn(SpiteIR::Instruction* inst)
