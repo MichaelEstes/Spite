@@ -5,9 +5,11 @@
 #include <iostream>
 
 #include "../Parsing/Position.h"
+#include "../Config/Config.h"
+
+extern Config config;
 
 std::ostream& operator << (std::ostream& os, const eastl::string& str);
-
 
 struct Logger
 {
@@ -90,10 +92,8 @@ public:
 
 	static void Debug(const eastl::string& msg)
 	{
-#ifdef NDEBUG
-#else
+		if (!config.logDebug) return;
 		std::cout << "DEBUG: " << msg << '\n' << std::flush;
-#endif
 	}
 
 	static void AddMessage(LogLevel logLevel, Position pos, size_t tokenIndex, const eastl::string& msg)

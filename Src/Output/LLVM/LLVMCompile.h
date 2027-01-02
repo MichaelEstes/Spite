@@ -41,7 +41,7 @@ struct LLVMCompile
 		std::string cpu = "generic";
 		std::string features = "";
 		llvm::TargetOptions opt;
-		opt.EnableFastISel = true;
+		opt.EnableFastISel = config.buildMode == BuildMode::Debug;
 		llvm::CodeGenOpt::Level optLevel = llvm::CodeGenOpt::Default;
 		if (config.buildMode == BuildMode::Debug) optLevel = llvm::CodeGenOpt::None;
 		targetMachine = target->createTargetMachine(

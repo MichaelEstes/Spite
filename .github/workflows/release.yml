@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+    - name: Download the builds of this commit
+      run: |
+        run=$(gh run list --workflow cmake-multi-platform.yml --branch main --event push --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+        if [ -z "$run" ]; then
+          echo "::error::No successful build on main for $GITHUB_SHA. Wait for it to finish, then re-run this job."
+          exit 1
+        fi
+        gh run download "$run" --dir builds
+
+    - name: Pack
+      run: |
+        mkdir packed
+        for build in builds/*/; do
+          chmod +x "$build"spite*
+          tar -czf "packed/$(basename "$build").tar.gz" -C "$build" .
+        done
+
+    - name: Publish
+      run: gh release create "$GITHUB_REF_NAME" packed/*.tar.gz --verify-tag --title "Spite $GITHUB_REF_NAME" --generate-notes

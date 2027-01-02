@@ -80,8 +80,8 @@ struct LLVMBuilder
 			return;
 		}
 
+		LLVMOptimize(llvmContext, compiler.targetMachine).Optimize();
 		Logger::Info("LLVMBuilder: Optimized module");
-		LLVMOptimize(llvmContext).Optimize();
 
 		if (compiler.Compile())
 			Logger::Info("LLVMBuilder: Compiled module");

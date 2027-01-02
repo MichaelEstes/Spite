@@ -130,7 +130,7 @@ else()
 endif()
 
 if (INCLUDE_LLVM)
-	llvm_map_components_to_libnames(llvm_libs ${LLVM_TARGETS_TO_BUILD} target support core irreader codegen mc mcparser)
+	llvm_map_components_to_libnames(llvm_libs ${LLVM_TARGETS_TO_BUILD} target support core irreader codegen mc mcparser passes)
 endif()
 
 target_link_libraries(Spite_Lang EASTL ${llvm_libs} dyncall_s dynload_s dyncallback_s)

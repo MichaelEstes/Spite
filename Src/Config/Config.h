@@ -97,6 +97,7 @@ struct Config
 	int targetArchByteWidth = 8;
 	bool comments = false;
 	bool debug = true;
+	bool logDebug = false;
 };
 
 inline eastl::string GetNextArg(int& index, int argc, char** argv)
@@ -171,6 +172,10 @@ inline Config ParseConfig(int argc, char** argv)
 		else if (arg == "-comments")
 		{
 			config.comments = true;
+		}
+		else if (arg == "-verbose")
+		{
+			config.logDebug = true;
 		}
 
 		i += 1;

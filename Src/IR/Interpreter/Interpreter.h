@@ -261,7 +261,6 @@ struct Interpreter
 		char* prevStackEnd = stackFrameEnd;
 		stackFrameStart = stackFrameStart + start;
 
-		//if (params) 
 		MoveParams(params, func->arguments, (char*)prevStackStart);
 		InterpretAllocations(func->block->allocations, func);
 

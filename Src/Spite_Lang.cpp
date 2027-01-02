@@ -266,7 +266,7 @@ int main(int argc, char** argv)
 		}
 		case Run:
 		{
-			Logger::Info("Took " + eastl::to_string(profiler.End()) + "/s to build program");
+			Logger::Debug("Took " + eastl::to_string(profiler.End()) + "/s to build program");
 
 			#ifndef _NO_DEBUG
 			if (config.debug)
@@ -281,7 +281,7 @@ int main(int argc, char** argv)
 			//Logger::Debug("Took " + eastl::to_string(interpretProfiler.End()) + "/s to decompile program");
 			//interpretProfiler.Reset();
 			int value = *(int*)(void*)interpreter->Interpret(ir);
-			Logger::Info("Took " + eastl::to_string(interpretProfiler.End()) + "/s to interpret program");
+			Logger::Debug("Took " + eastl::to_string(interpretProfiler.End()) + "/s to interpret program");
 
 			#ifndef _NO_DEBUG
 			if (config.debug)
